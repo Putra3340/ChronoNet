@@ -30,15 +30,15 @@
         {
             button1 = new Button();
             textBox1 = new TextBox();
-            button2 = new Button();
             button3 = new Button();
+            cbx_iprange = new ComboBox();
             SuspendLayout();
             // 
             // button1
             // 
-            button1.Location = new Point(87, 216);
+            button1.Location = new Point(366, 32);
             button1.Name = "button1";
-            button1.Size = new Size(332, 146);
+            button1.Size = new Size(136, 53);
             button1.TabIndex = 0;
             button1.Text = "Send Notification";
             button1.UseVisualStyleBackColor = true;
@@ -46,39 +46,37 @@
             // 
             // textBox1
             // 
-            textBox1.Location = new Point(478, 216);
+            textBox1.Location = new Point(509, 12);
             textBox1.Multiline = true;
             textBox1.Name = "textBox1";
             textBox1.Size = new Size(279, 146);
             textBox1.TabIndex = 1;
             // 
-            // button2
-            // 
-            button2.Location = new Point(161, 112);
-            button2.Name = "button2";
-            button2.Size = new Size(75, 23);
-            button2.TabIndex = 2;
-            button2.Text = "button2";
-            button2.UseVisualStyleBackColor = true;
-            button2.Click += button2_Click;
-            // 
             // button3
             // 
-            button3.Location = new Point(369, 73);
+            button3.Location = new Point(285, 47);
             button3.Name = "button3";
             button3.Size = new Size(75, 23);
             button3.TabIndex = 3;
-            button3.Text = "button3";
+            button3.Text = "SCAN";
             button3.UseVisualStyleBackColor = true;
-            button3.Click += this.button3_Click;
+            button3.Click += button3_Click;
+            // 
+            // cbx_iprange
+            // 
+            cbx_iprange.FormattingEnabled = true;
+            cbx_iprange.Location = new Point(92, 48);
+            cbx_iprange.Name = "cbx_iprange";
+            cbx_iprange.Size = new Size(164, 23);
+            cbx_iprange.TabIndex = 4;
             // 
             // ControlPanel
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(800, 450);
+            Controls.Add(cbx_iprange);
             Controls.Add(button3);
-            Controls.Add(button2);
             Controls.Add(textBox1);
             Controls.Add(button1);
             Name = "ControlPanel";
@@ -91,7 +89,7 @@
 
         private Button button1;
         private TextBox textBox1;
-        private Button button2;
         private Button button3;
+        private ComboBox cbx_iprange;
     }
 }
