@@ -24,14 +24,18 @@ namespace ChronoNet
 
         private async void button3_Click(object sender, EventArgs e)
         {
-            var model = await Api.GetPS3Model("192.168.0.108");
-            for (int i = 0; i < 5; i++)
+            var ip = cbx_iprange.SelectedItem;
+            if (ip == null) return;
+            ip = ip.ToString().Substring(0, ip.ToString().LastIndexOf('.'));
+            for (int i = 1; i <= 254; i++)
             {
-                var rect = new Panel();
-                rect.BackColor = Color.CornflowerBlue;
-                rect.Size = new Size(50, 30);
-                rect.Location = new Point(20 + i * 60, 50);
-                this.Controls.Add(rect);
+                var testip = ip + "." + i;
+                textBox1.AppendText($"Scanning : {testip}\r\n");
+                var model = await Api.GetPS3Model(testip);
+                if (model != null)
+                {
+                    textBox1.AppendText($"Found PS3 at {testip}\r\n");
+                }
             }
         }
 
