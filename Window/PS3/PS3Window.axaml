@@ -1,0 +1,24 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="RentalNet.PS3Window"
+        Title="PS3Window"
+        Width="900"
+        Height="500">
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="220"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Sidebar -->
+        <Border Grid.Column="0" Background="#1e1e1e" Padding="10">
+            <StackPanel Spacing="8">
+                <Button Content="Overview" Click="Overview_Click"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Page content -->
+        <ContentControl x:Name="PageHost" Grid.Column="1"/>
+    </Grid>
+</Window>

@@ -1,13 +1,13 @@
-﻿using ChronoNet.Models;
+﻿using RentalNet.Models;
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Net;
+using System.Net.Http;
+using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using HtmlAgilityPack;
 
-namespace ChronoNet
+namespace RentalNet.Api
 {
     public static class Api
     {
@@ -33,7 +33,7 @@ namespace ChronoNet
             }
             return localIPs;
         }
-        public static async Task<PS3Model> GetPS3Model(string ip)
+        public static async Task<PS3> GetPS3Model(string ip)
         {
             var client = new HttpClient();
             var request = new HttpRequestMessage(HttpMethod.Get, $"http://{ip}/cpursx.ps3?/sman.ps3"); // from cpursx.ps3
@@ -41,9 +41,9 @@ namespace ChronoNet
             if (response.IsSuccessStatusCode)
             {
                 var content = await response.Content.ReadAsStringAsync();
-                PS3Model model = new PS3Model();
-                await SendNotification(ip, "PS3 Detected");
-                model.IPAddress = ip;
+                PS3 model = new PS3();
+                await SendNotification(ip, "Welcome to RentalNet!");
+                model.Network.IPAddress = ip;
 
                 // Parse content to fill other properties
                 var doc = new HtmlAgilityPack.HtmlDocument();
@@ -56,64 +56,73 @@ namespace ChronoNet
                     if (tempnode != null)
                     {
                         string tempText = tempnode.InnerText;
-                        model.CPU_Temperature = short.Parse(tempText.Split("CPU: ")[1].Split("°C")[0]);
-                        model.RSX_Temperature = short.Parse(tempText.Split("RSX: ")[1].Split("°C")[0]);
-                        model.FanSpeed = short.Parse(tempText.Split("FAN: ")[1].Split("%")[0]);
-                        model.FanMode = tempText.Contains("Auto") ? "Auto" : "Manual";
+                        model.System.CpuTemperature = short.Parse(tempText.Split("CPU: ")[1].Split("°C")[0]);
+                        model.System.RsxTemperature = short.Parse(tempText.Split("RSX: ")[1].Split("°C")[0]);
+                        model.System.FanSpeedPercent = short.Parse(tempText.Split("FAN: ")[1].Split("%")[0]);
+                        model.System.FanMode = tempText.Contains("Auto") ? FanMode.Auto : FanMode.Manual;
                     }
                     // Memory
                     var memnode = node.SelectSingleNode(".//a[contains(text(),'MEM')]");
                     if (memnode != null)
                     {
                         string memText = memnode.InnerText;
-                        model.MemoryUsage = memText.Split("MEM: ")[1];
+                        model.Storage.MemoryUsageKb = long.Parse(memText.Split("MEM: ")[1]);
                     }
                     // Disk Space
                     var disknode = node.SelectSingleNode(".//a[contains(text(),'HDD')]");
                     if (disknode != null)
                     {
                         string memText = disknode.InnerText;
-                        model.DiskFreeSpace = memText.Split("HDD: ")[1];
+                        model.Storage.DiskFreeSpaceMb = long.Parse(memText.Split("HDD: ")[1]);
                     }
                     // Uptime
                     var uptimenode = node.SelectSingleNode(".//label[@title='Startup']/..");
                     if (uptimenode != null)
                     {
                         string powerText = uptimenode.InnerText;
-                        model.Uptime = TimeSpan.Parse(powerText.Replace(" ", ""));
+                        model.System.Uptime = TimeSpan.Parse(powerText.Replace(" ", ""));
                     }
                     // Power Stats
                     var powernode = node.SelectSingleNode(".//img[contains(@src,'power.png')]");
                     if (powernode != null)
                     {
                         string[] powerStatsText = powernode.ParentNode.InnerText.Split("•");
-                        model.TotalOnPower = powerStatsText[0].Trim().Replace(" ", "");
-                        model.TotalPowerOn = int.Parse(powerStatsText[1].Replace("ON", "").Trim().Replace(" ", "").Replace(",",""));
-                        model.TotalPowerOn = int.Parse(powerStatsText[1].Replace("ON", "").Trim().Replace(" ", "").Replace(",", ""));
-                        model.TotalPowerOff = int.Parse(powerStatsText[2].Split("OFF")[0].Trim().Replace(" ", "").Replace(",", ""));
-                        model.TotalPowerCrashed = int.Parse(powerStatsText[2].Split("(")[1].Trim().Replace(" ", "").Replace(")", "").Replace(",", ""));
+                        model.Power.TotalOnTime = TimeSpan.Parse(powerStatsText[0].Trim().Replace(" ", ""));
+                        model.Power.TotalPowerOn = int.Parse(powerStatsText[1].Replace("ON", "").Trim().Replace(" ", "").Replace(",", ""));
+                        model.Power.TotalPowerOff = int.Parse(powerStatsText[2].Split("OFF")[0].Trim().Replace(" ", "").Replace(",", ""));
+                        model.Power.TotalPowerCrashed = int.Parse(powerStatsText[2].Split("(")[1].Trim().Replace(" ", "").Replace(")", "").Replace(",", ""));
                     }
                     // Firmware and Model Name
                     var firmnode = node.SelectSingleNode(".//a[@href='/setup.ps3']");
                     if (firmnode != null)
                     {
-                        model.FirmwareVersion = firmnode.InnerText.Split("PSID")[0];
+                        model.Hardware.FirmwareVersion = firmnode.InnerText.Split("PSID")[0];
                         var idnode = firmnode.SelectSingleNode("./span");
                         if (idnode != null)
                         {
                             // TODO Model Name by this https://github.com/TeamFAPS/PS-ConsoleId-wiki/blob/master/PS-ConsoleId-wiki.txt
                             var templine = idnode.InnerHtml.Split("<hr>");
-                            model.PSID = templine[0].Split(":").Last().Trim();
+                            model.Hardware.PSID = HexToBytes(templine[0].Split(":").Last().Trim());
                             var templine2 = templine[1].Split("<br>");
-                            model.IDPS = templine2[0].Split(":").Last().Trim();
-                            model.MACAddress = templine2[2].Split(" : ").Last().Split(" ").First();
-                            model.ConnectionType = templine2[2].Split(" ").Last().Trim();
+                            model.Hardware.IDPS = HexToBytes(templine2[0].Split(":").Last().Trim());
+                            model.Network.MACAddress = templine2[2].Split(" : ").Last().Split(" ").First();
+                            //model.Network.ConnectionType = templine2[2].Split(" ").Last().Trim();
+                            model.Network.ConnectionType = ConnectionType.Wireless;
                         }
                     }
                 }
+                StaticBinding.ConsoleList.Add(new ConsoleMonitor(model));
                 return model;
             }
             return null; // Not PS3
+        }
+
+        public static byte[] HexToBytes(string hex)
+        {
+            hex = hex.Replace(" ", "");
+            return Enumerable.Range(0, hex.Length / 2)
+                .Select(x => Convert.ToByte(hex.Substring(x * 2, 2), 16))
+                .ToArray();
         }
     }
 }

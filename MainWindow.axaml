@@ -1,0 +1,84 @@
+<Window xmlns="https://github.com/avaloniaui"
+		xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+		xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+		xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+		xmlns:model="clr-namespace:RentalNet.Models"
+		Width="1280" Height="720"
+		mc:Ignorable="d" d:DesignHeight="720" d:DesignWidth="1280"
+		x:Class="RentalNet.MainWindow"
+		Title="RentalNet">
+	<Grid>
+		<Grid RowDefinitions="Auto,*">
+			<StackPanel Orientation="Horizontal">
+				<ComboBox x:Name="cbx_adapter">
+					<ComboBox.ItemTemplate>
+						<DataTemplate x:DataType="model:NetworkAdapter">
+							<TextBlock Text="{Binding Display}" />
+						</DataTemplate>
+					</ComboBox.ItemTemplate>
+				</ComboBox>
+				<Button Content="Scan" Click="Scan_Click"/>
+			</StackPanel>
+			<ItemsControl ItemsSource="{x:Static model:StaticBinding.ConsoleList}" x:DataType="model:ConsoleMonitor" Margin="0,0,10,0" Grid.Row="1">
+				<ItemsControl.ItemsPanel>
+					<ItemsPanelTemplate>
+						<WrapPanel />
+					</ItemsPanelTemplate>
+				</ItemsControl.ItemsPanel>
+
+				<ItemsControl.ItemTemplate>
+					<DataTemplate>
+						<Border Classes="Card" Margin="10,10,0,0" BorderBrush="{Binding AccentForeground}">
+							<Grid RowDefinitions="Auto,Auto,Auto">
+								<Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,20">
+									<StackPanel Grid.Column="0">
+										<TextBlock Text="NODE_ID" Foreground="{Binding AccentForeground}" FontSize="12" FontFamily="Consolas, Monospace" Margin="0,0,0,4"/>
+										<TextBlock Text="STATION_07" Foreground="{StaticResource TextPrimary}" FontSize="20" FontWeight="Heavy" Margin="0,0,0,4" LetterSpacing="1"/>
+										<TextBlock Text="192.168.1.107" Foreground="{StaticResource TextSecondary}" FontSize="10" FontFamily="Consolas, Monospace"/>
+									</StackPanel>
+
+									<Border Grid.Column="1" Background="{StaticResource BadgeBackground}" VerticalAlignment="Top" Padding="14,6">
+										<TextBlock Text="ACTIVE" Foreground="{StaticResource TextPrimary}" FontSize="10" FontWeight="Bold"/>
+									</Border>
+								</Grid>
+
+								<Border Grid.Row="1" Background="{StaticResource TimerBackground}" BorderBrush="{Binding AccentForeground}" BorderThickness="1" Padding="24" Margin="0,0,0,20">
+									<StackPanel HorizontalAlignment="Center">
+										<TextBlock Text="REMAINING_TIME" Foreground="{StaticResource TextSecondary}" FontSize="10" FontFamily="Consolas, Monospace" HorizontalAlignment="Center" Margin="0,0,0,10"/>
+										<TextBlock Text="04:30:00" Foreground="{StaticResource AccentBlue}" FontSize="36" FontWeight="Bold" FontFamily="Consolas, Monospace" HorizontalAlignment="Center" LetterSpacing="3"/>
+									</StackPanel>
+								</Border>
+
+								<Grid Grid.Row="2" ColumnDefinitions="*,*">
+									<Button Grid.Column="0" Content="Add"
+											Background="{StaticResource ButtonExtendBg}" Foreground="{StaticResource TextPrimary}"
+											BorderBrush="{StaticResource ButtonExtendBorder}" BorderThickness="1"
+											FontSize="10"
+											HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+											FontWeight="Bold" Margin="0,0,8,0" Padding="0,12"/>
+
+									<Button Grid.Column="1" Content="STOP"
+											Background="{StaticResource ButtonStopBg}" Foreground="{StaticResource ButtonStopText}"
+											BorderBrush="{StaticResource ButtonStopBg}" BorderThickness="1"
+											HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+											FontSize="10"
+											FontWeight="Bold" Margin="8,0,0,0" Padding="0,12"/>
+								</Grid>
+							</Grid>
+						</Border>
+					</DataTemplate>
+				</ItemsControl.ItemTemplate>
+			</ItemsControl>
+		</Grid>
+		<ItemsControl x:Name="NotificationHost" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="20" ItemsSource="{x:Static model:StaticBinding.NotificationList}" x:DataType="model:Notification">
+			<ItemsControl.ItemTemplate>
+				<DataTemplate>
+					<Border Background="#4f46e5" CornerRadius="12" Padding="14" Margin="0,0,0,10" BoxShadow="0 10 20 0 #40000000">
+						<TextBlock Text="{Binding Message}" Foreground="{StaticResource Brush.PrimaryText}"/>
+					</Border>
+				</DataTemplate>
+			</ItemsControl.ItemTemplate>
+		</ItemsControl>
+	</Grid>
+
+</Window>
